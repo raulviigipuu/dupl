@@ -1,131 +1,78 @@
 # dupl — Fast Duplicate File Finder
 
-`dupl` is a simple command-line tool for scanning a directory and identifying duplicate files based on filename and size.
+`dupl` is a simple Go CLI utility for recursively scanning a directory and identifying potential duplicate files based on filename and size.
 
----
+## Features
 
-## 🧩 Features
+- Recursively scans regular files under a directory (skips symlinks and logs unreadable subdirectories without aborting)
+- Groups potential duplicates by filename + file size
+- Prints deterministic, sorted output
 
-- Recursively scans all files under a given directory
-- Detects potential duplicates using filename + size as signature
-- Outputs groups of files that appear to be duplicates
-
----
-
-## 🚀 Usage
+## Usage
 
 ```sh
 dupl -path /your/target/directory
+dupl -p /your/target/directory
+dupl /your/target/directory
 ```
 
-### Short Flags
+If no path is provided, it scans the current directory (`.`).
+
+### Command-Line Flags
+
+| Flag | Description |
+|---|---|
+| `-path` | Root directory to scan (default: `.`) |
+| `-p` | Alias for `-path` |
+| `-v` | Show version and exit |
+| `-h`, `-help` | Show help and exit |
+
+## Build & Install
 
 ```sh
-dupl -p /your/target/directory
+git clone https://github.com/raulviigipuu/dupl.git
+cd dupl
+go build -o dupl ./cmd/dupl
 ```
 
-If no path is provided, it defaults to the current directory (`.`).
+Or install to `GOBIN`:
 
----
+```sh
+go install ./cmd/dupl
+```
 
-## ⚙️ Command-Line Flags
+## Testing
 
-| Flag        | Description                                          |
-|-------------|------------------------------------------------------|
-| `-path`     | Root directory to scan (default: current directory)  |
-| `-p`        | Alias for `-path`                                    |
-| `-h`        | Show help information                                |
-| `-help`     | Show help information (long form)                    |
+```sh
+go test -v ./...
+```
 
----
-
-## 📦 Installation
-
-### Build from Source
-
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/yourname/dupl.git
-   cd dupl
-   ```
-
-2. Build the binary:
-   ```sh
-    go build -o dupl ./cmd/dupl
-   ```
-
-3. Run:
-   ```sh
-   ./dupl -path /your/target
-
-   ./dupl -p /your/target
-
-   ./dupl /your/target
-   ```
-
----
-
-## 🔍 How It Works
-
-Files are grouped by a lightweight signature composed of:
-
-- File **name**
-- File **size**
-
-If two or more files share the same signature, they are reported as duplicates.
-
-> Note: This method is fast but may report false positives. Hash-based matching may be added in the future for content verification.
-
----
-
-## 🛠 Logging
-
-This utility uses a custom `logx` package to handle:
-
-- `Info()` — log general actions
-- `Error()` — log recoverable issues
-- `FatalErr(err)` — log fatal errors and exit
-
----
-
-## 🧪 Example Output
+## Example Output
 
 ```text
-Searching for duplicate files in: /photos/archive
-
-INFO  2025/06/12 21:43:22 Duplicates found:
-photos/archive/cat.jpg
-photos/backup/cat.jpg
-
-INFO  2025/06/12 21:43:22 Duplicates found:
-docs/report.pdf
-old_docs/copy_of_report.pdf
+INFO  2026/12/20 02:45:00 Searching for duplicate files in: /photos/archive
+INFO  2026/12/20 02:45:00 Duplicates found (cat.jpg, 204800 bytes):
+INFO  2026/12/20 02:45:00   /photos/archive/cat.jpg
+INFO  2026/12/20 02:45:00   /photos/backup/cat.jpg
+INFO  2026/12/20 02:45:00 Found 1 duplicate group(s).
 ```
 
----
+> Note: Grouping by filename and size is fast, though files with identical names and sizes can occasionally have different contents.
 
-## 🧱 Project Structure
+## Project Structure
 
 ```text
 dupl/
-├── cmd/               # Main CLI entrypoint
+├── cmd/dupl/          # Main CLI entrypoint
 │   └── main.go
 ├── internal/
-│   ├── finder/        # Duplicate finding logic
-│   │   └── finder.go
-│   └── logx/          # Lightweight logging abstraction
-│       └── logx.go
+│   ├── finder/        # Duplicate finding logic and tests
+│   └── logx/          # Lightweight logging helper
 ├── go.mod
 ├── LICENSE
 └── README.md
 ```
 
----
+## License
 
-## 📄 License
-
-This project is licensed under the MIT License. See [`LICENSE`](LICENSE) for details.
-
----
-
-
+MIT License — see [LICENSE](LICENSE) for details.
